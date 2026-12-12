@@ -44,6 +44,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.shagorrobidas.dev'),
+  alternates: {
+    canonical: '/',
+  },
   title: 'The Archives of Shagor Robidas',
   description:
     'Backend Developer — Python, Django & AI-Integrated Systems. An interactive 3D grimoire portfolio showcasing production Django platforms, RAG assistants, real-time WebSockets, and async Celery/Redis pipelines.',
@@ -51,6 +55,8 @@ export const metadata: Metadata = {
     title: 'The Archives of Shagor Robidas',
     description:
       'Backend Developer — Python, Django & AI-Integrated Systems. An interactive 3D grimoire portfolio showcasing production Django platforms, RAG assistants, real-time WebSockets, and async Celery/Redis pipelines.',
+    url: 'https://www.shagorrobidas.dev',
+    siteName: 'The Archives of Shagor Robidas',
     type: 'website',
   },
   twitter: {

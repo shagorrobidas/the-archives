@@ -9,7 +9,7 @@ import {
   sanitizeChatHistory,
 } from '@/src/lib/shagor-verse-prompt';
 
-const CHAT_MODEL = 'gemini-4-hydrogen';
+const CHAT_MODEL = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
 const MAX_RETRIES = 2;
 
 const RESPONSE_SCHEMA = {
@@ -128,43 +128,16 @@ export async function POST(request: Request) {
       }
     }
 
-    const status = getErrorStatus(lastError);
-    const errMsg =
-      lastError instanceof Error ? lastError.message : String(lastError ?? '');
-
-    if (
-      status === 400 ||
-      status === 401 ||
-      status === 403 ||
-      errMsg.includes('API_KEY_INVALID') ||
-      errMsg.includes('PERMISSION_DENIED')
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            'Shagor Verse could not authenticate with Gemini. Please verify your API key in Settings > Secrets.',
-        },
-        { status: 403 },
-      );
-    }
-
-    if (status === 429 || errMsg.includes('RESOURCE_EXHAUSTED')) {
-      return NextResponse.json(
-        {
-          error:
-            'Shagor Verse is momentarily busy due to API rate limits. Please wait a few seconds and try again.',
-        },
-        { status: 429 },
-      );
-    }
-
-    return NextResponse.json(
-      {
-        error:
-          'A draft flickered across the archives — Shagor Verse could not complete that answer. Please try once more.',
-      },
-      { status: 502 },
+    // Graceful production fallback: if Gemini is rate-limited, misconfigured, or
+    // temporarily unreachable, still answer accurately from the local archive engine.
+    void lastError;
+    const fallbackResponse = generateSheaReply(
+      message,
+      ARCHIVE_PROJECTS,
+      ARCHIVE_PROFILE,
+      history,
     );
+    return NextResponse.json(fallbackResponse, { status: 200 });
   } catch {
     return NextResponse.json(
       { error: 'The archives fell silent. Please try once more, traveler.' },
