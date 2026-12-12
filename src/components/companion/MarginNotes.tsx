@@ -10,13 +10,14 @@ const FEEDBACK_FIELDS = [
   },
   {
     key: 'suggestionAnswer' as const,
-    label: 'Suggest something to add to a project.',
+    label: 'Suggest something to add or send a message to Shagor.',
   },
 ];
 
 export default function MarginNotes({ compact }: { compact: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
   const [answers, setAnswers] = useState({
+    senderContact: '',
     experienceAnswer: '',
     suggestionAnswer: '',
   });
@@ -46,7 +47,11 @@ export default function MarginNotes({ compact }: { compact: boolean }) {
     setIsOpen(false);
     window.setTimeout(() => {
       if (status === 'sent') {
-        setAnswers({ experienceAnswer: '', suggestionAnswer: '' });
+        setAnswers({
+          senderContact: '',
+          experienceAnswer: '',
+          suggestionAnswer: '',
+        });
         setStatus('idle');
       }
     }, 300);
@@ -79,7 +84,7 @@ export default function MarginNotes({ compact }: { compact: boolean }) {
             className={`texture-leather z-50 flex flex-col overflow-hidden rounded-md border border-[rgba(180,154,98,0.4)] shadow-[0_24px_70px_rgba(0,0,0,0.8)] ${
               compact
                 ? 'fixed inset-x-2 bottom-2 top-16'
-                : 'fixed bottom-6 left-6 h-[min(72vh,560px)] w-[min(92vw,410px)]'
+                : 'fixed bottom-6 left-6 h-[min(76vh,590px)] w-[min(92vw,410px)]'
             }`}
           >
             <div className="flex items-center justify-between border-b border-[rgba(180,154,98,0.3)] bg-black/30 px-4 py-2.5">
@@ -88,7 +93,7 @@ export default function MarginNotes({ compact }: { compact: boolean }) {
                   Golden Scroll of Feedback
                 </p>
                 <p className="font-fell text-[11px] italic text-[var(--parchment)] opacity-80">
-                  Leave a note in the margins
+                  Delivered directly to Shagor&apos;s inbox
                 </p>
               </div>
               <button
@@ -108,12 +113,33 @@ export default function MarginNotes({ compact }: { compact: boolean }) {
                     Ink has dried.
                   </p>
                   <p className="font-fell mt-2 text-sm italic text-[var(--parchment)] opacity-85">
-                    Your words have been added to the margins. Thank you,
-                    traveler.
+                    Your scroll has been dispatched directly to Shagor. Thank
+                    you, traveler.
                   </p>
                 </div>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-3.5">
+                  <div>
+                    <label
+                      htmlFor="margin-senderContact"
+                      className="font-book block text-sm text-[var(--parchment)]"
+                    >
+                      Your name or email (optional)
+                    </label>
+                    <input
+                      id="margin-senderContact"
+                      type="text"
+                      value={answers.senderContact}
+                      onChange={(e) =>
+                        setAnswers((prev) => ({
+                          ...prev,
+                          senderContact: e.target.value.slice(0, 200),
+                        }))
+                      }
+                      placeholder="e.g. Jane Doe · jane@company.com"
+                      className="mt-1.5 w-full rounded border border-[rgba(180,154,98,0.35)] bg-[rgba(230,213,181,0.08)] px-3 py-2 font-book text-sm text-[var(--aged-paper)] placeholder:text-[rgba(216,194,155,0.5)] focus:border-[var(--gold-bright)] focus:outline-none"
+                    />
+                  </div>
                   {FEEDBACK_FIELDS.map((field) => (
                     <div key={field.key}>
                       <label
